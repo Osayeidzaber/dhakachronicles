@@ -19,7 +19,8 @@ import { ArticleCard } from "@/components/public/article-card";
 import { ViewBeacon } from "@/components/public/view-beacon";
 import { ReadingProgress, ShareBar } from "@/components/public/article-tools";
 
-export const revalidate = 300;
+// Edits and publishing refresh the story on demand (revalidateArticle).
+export const revalidate = 900;
 
 /** No articles are prerendered at build; each is rendered on first request, then cached (ISR). */
 export async function generateStaticParams() {

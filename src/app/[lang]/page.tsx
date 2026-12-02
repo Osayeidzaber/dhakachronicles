@@ -15,7 +15,8 @@ import { Reveal } from "@/components/public/reveal";
 import { InstagramStrip } from "@/components/public/instagram-strip";
 import { articlePath } from "@/lib/seo/defaults";
 
-export const revalidate = 60;
+// Publishing and every admin change refresh this page at once; the timer only covers time-based items (highlight expiry, most read).
+export const revalidate = 300;
 
 async function safe<T>(p: Promise<T>, fallback: T): Promise<T> {
   try {

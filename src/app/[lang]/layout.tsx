@@ -14,7 +14,8 @@ import { SiteFooter, SiteHeader } from "@/components/public/site-header";
 import { ConsoleSignature } from "@/components/console-signature";
 import { OZ, ozOrganizationJsonLd } from "@/lib/oz";
 
-export const revalidate = 300;
+// Sets the floor for every page below it. Edits refresh pages on demand, so this can be long.
+export const revalidate = 900;
 
 export function generateStaticParams() {
   return PUBLIC_LOCALES.map((lang) => ({ lang }));

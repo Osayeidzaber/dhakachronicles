@@ -188,6 +188,16 @@ describe("media and instagram functions", () => {
     expect(staff.rows[0].r.total).toBe(2);
   });
 
+  it("counts a reader as live for 4 minutes and prunes stale rows (service role only)", async () => {
+    await db.query("insert into reader_presence (session_id, last_seen) values ('sess-cccccccccccccccc', now() - interval '200 seconds'), ('sess-dddddddddddddddd', now() - interval '2 days')");
+    const staff = await as("authenticated", WRITER, () => db.query<{ r: { total: number } }>("select live_readers() as r"));
+    expect(staff.rows[0].r.total).toBe(3);
+    await expect(as("anon", null, () => db.query("select prune_operational_data()"))).rejects.toThrow();
+    await db.query("select prune_operational_data()");
+    const left = await db.query<{ n: number }>("select count(*)::int n from reader_presence where session_id = 'sess-dddddddddddddddd'");
+    expect(left.rows[0].n).toBe(0);
+  });
+
   it("counts hourly views by language only for published articles", async () => {
     const { rows } = await db.query<{ id: string }>("select id from articles where status='published' limit 1");
     await db.query(`select record_article_view('${rows[0].id}')`);

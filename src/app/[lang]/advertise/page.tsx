@@ -9,7 +9,7 @@ import { INTERVIEWEES, withPastBrands } from "@/lib/portfolio";
 import { AdEnquiryForm } from "@/components/public/ad-enquiry-form";
 import { CONTACT_EMAIL, OFFICIAL_SOCIAL } from "@/lib/settings";
 
-export const revalidate = 600;
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;

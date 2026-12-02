@@ -4,7 +4,7 @@ import { getPublicSettings, listForSitemap } from "@/lib/articles/queries";
 import { buildRss } from "@/lib/seo/feeds";
 import { seoDefaults, siteName } from "@/lib/settings";
 
-export const revalidate = 300;
+export const revalidate = 900;
 
 export async function GET(_req: Request, ctx: { params: Promise<{ lang: string }> }) {
   const { lang } = await ctx.params;

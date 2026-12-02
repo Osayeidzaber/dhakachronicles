@@ -27,6 +27,22 @@ export async function rateLimit(key: string, limit: number, windowSeconds: numbe
   }
 }
 
+/**
+ * In-memory fixed-window limit, per server instance. For high-volume, low-stakes endpoints
+ * (view counts, presence) where a database round trip per request would cost more than abuse.
+ */
+const windows = new Map<string, { start: number; n: number }>();
+export function localRateLimit(key: string, limit: number, windowSeconds: number): void {
+  const now = Date.now();
+  const w = windows.get(key);
+  if (!w || now - w.start >= windowSeconds * 1000) {
+    if (windows.size > 10_000) windows.clear(); // bound memory
+    windows.set(key, { start: now, n: 1 });
+    return;
+  }
+  if (++w.n > limit) throw new AppError("Too many requests. Please wait and try again.", "RATE_LIMITED");
+}
+
 /** Repeated sign-in failures look like abuse: alert, at most once per key every 15 minutes per instance. */
 const alerted = new Map<string, number>();
 async function alertOnce(key: string) {

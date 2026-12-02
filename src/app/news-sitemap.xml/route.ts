@@ -3,7 +3,7 @@ import { getPublicSettings, listForSitemap } from "@/lib/articles/queries";
 import { buildNewsSitemap } from "@/lib/seo/feeds";
 import { siteName } from "@/lib/settings";
 
-export const revalidate = 300;
+export const revalidate = 900;
 
 /** Google News sitemap (articles from the last 48 hours). */
 export async function GET() {

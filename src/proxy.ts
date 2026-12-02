@@ -40,6 +40,14 @@ export async function proxy(request: NextRequest) {
   const legacy = legacySessionCookies(request.cookies.getAll());
   const carryOver = legacy.length > 0 && !hasCurrentSession(request.cookies.getAll());
 
+  // Readers have no session: skip the auth client entirely (saves CPU on every public page).
+  const guarded = path.startsWith("/admin") || path === "/welcome" || path === "/set-password";
+  if (!guarded && !legacy.length && !hasCurrentSession(request.cookies.getAll())) {
+    const res = NextResponse.next({ request });
+    if (request.cookies.has(STAFF_HINT_COOKIE)) res.cookies.set(STAFF_HINT_COOKIE, "", { path: "/", maxAge: 0 });
+    return res;
+  }
+
   let response = NextResponse.next({ request });
   let refreshed = false;
   const secure = process.env.NODE_ENV === "production";

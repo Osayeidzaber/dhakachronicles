@@ -6,7 +6,7 @@ import { isConfigured } from "@/lib/public-data";
 import { listTeamMembers } from "@/lib/articles/queries";
 import { ResponsiveImage } from "@/components/public/responsive-image";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;

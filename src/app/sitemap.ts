@@ -5,7 +5,7 @@ import { sitemapEntries } from "@/lib/seo/feeds";
 import { log } from "@/lib/logger";
 import { PUBLIC_LOCALES } from "@/lib/i18n";
 
-export const revalidate = 300;
+export const revalidate = 900;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();

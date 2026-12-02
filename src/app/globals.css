@@ -2,7 +2,7 @@
 
 /*
  * Dhaka Chronicles: pure black, white as the only accent.
- * Instrument Serif headlines, Inter UI, Hind Siliguri for Bangla.
+ * Newsreader headlines, Inter UI, Hind Siliguri for Bangla.
  */
 :root {
   --background: #000000;
@@ -97,8 +97,8 @@ body {
 @layer components {
   .font-display {
     font-family: var(--font-serif);
-    font-weight: 400;
-    letter-spacing: -0.015em;
+    font-weight: 500;
+    letter-spacing: -0.01em;
   }
   :lang(bn) .font-display {
     font-family: var(--font-bangla);

@@ -36,7 +36,8 @@ export function PresenceBeacon({ lang }: { lang: Lang }) {
       }).catch(() => undefined);
     };
     const first = window.setTimeout(send, 1500);
-    const timer = window.setInterval(send, 30_000);
+    // 3 minutes: each beat is a server function call, so keep this sparse (hosting CPU limits).
+    const timer = window.setInterval(send, 180_000);
     document.addEventListener("visibilitychange", send);
     return () => {
       window.clearTimeout(first);

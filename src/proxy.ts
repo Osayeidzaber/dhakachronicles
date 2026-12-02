@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { BANGLA_ENABLED } from "@/lib/i18n";
+import { STAFF_HINT_COOKIE } from "@/lib/staff-hint";
 import { SESSION_COOKIE, SESSION_MAX_AGE, hasCurrentSession, legacySessionCookies, withLegacySession } from "@/lib/supabase/session-cookie";
 
 /**
@@ -66,6 +67,9 @@ export async function proxy(request: NextRequest) {
   }
   // Only on page loads: a form post (for example signing out) sets its own cookies and must not race this.
   if (request.method === "GET" || request.method === "HEAD") {
+    // Readable hint (not a credential) so public pages only call /api/me for staff.
+    if (data.user) response.cookies.set(STAFF_HINT_COOKIE, "1", { path: "/", sameSite: "lax", secure, maxAge: SESSION_MAX_AGE });
+    else if (request.cookies.has(STAFF_HINT_COOKIE)) response.cookies.set(STAFF_HINT_COOKIE, "", { path: "/", maxAge: 0 });
     for (const c of legacy) {
       // A refresh during this request already wrote fresh cookies under the new name.
       if (carryOver && !refreshed) response.cookies.set(c.to, c.value, { path: "/", httpOnly: true, sameSite: "lax", secure, maxAge: SESSION_MAX_AGE });

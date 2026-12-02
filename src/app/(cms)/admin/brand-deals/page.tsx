@@ -269,7 +269,7 @@ export default async function BrandDealsPage({ searchParams }: { searchParams: P
               <fieldset className="flex flex-col gap-3 rounded-xl border border-white/[0.08] p-3">
                 <legend className="px-1 text-xs text-muted">Show on the website (portfolio)</legend>
                 <label className="flex items-center gap-2 text-sm text-neutral-700">
-                  <input type="checkbox" name="show_on_site" defaultChecked={!!selected?.show_on_site} className="accent-white" /> Show in “Brands we&apos;ve worked with”
+                  <input type="checkbox" name="show_on_site" defaultChecked={!!selected?.show_on_site} className="accent-white" /> Show in “Brands and people we&apos;ve worked with”
                 </label>
                 <ImageField name="logo_media_id" label="Brand logo" defaultId={selected?.logo_media_id} defaultUrl={mediaUrl(selected?.logo_media_id)} hint="Transparent PNG works best" />
                 <textarea name="public_blurb" defaultValue={selected?.public_blurb ?? ""} placeholder="What we did together (public, e.g. “Launch reel, 120k views”)" rows={2} maxLength={300} className="input" aria-label="Public description" />

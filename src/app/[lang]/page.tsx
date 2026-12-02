@@ -218,13 +218,13 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         </Reveal>
       )}
 
-      {/* Brands we've worked with */}
+      {/* Brands and people we've worked with */}
       {partners.length > 0 && (
         <Reveal>
           <section aria-labelledby="partners-h" className="flex flex-col gap-5">
             <div className="flex items-baseline justify-between border-b border-white pb-2.5">
               <h2 id="partners-h" className="text-[13px] font-semibold tracking-[0.14em] uppercase">
-                {lang === "bn" ? "যাঁদের সঙ্গে কাজ করেছি" : "Brands we've worked with"}
+                {lang === "bn" ? "যাঁদের সঙ্গে কাজ করেছি" : "Brands and people we've worked with"}
               </h2>
               <Link href={`/${lang}/advertise`} className="text-[13px] text-muted hover:text-white">
                 {lang === "bn" ? "বিস্তারিত →" : "See the work →"}

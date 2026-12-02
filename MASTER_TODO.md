@@ -96,7 +96,7 @@ Legend: [x] done · [ ] to do · [~] waiting on external credentials or approval
 - [ ] Set `SITE_URL=https://dhakachronicles.com` in Vercel production env, redeploy, then request re-indexing in Google Search Console
 - [ ] Audit follow-ups: Content-Security-Policy header; count only failed sign-ins toward the login limit; move the admin pages' direct table queries behind `src/lib/*` data modules; remove unused vendor components and packages; confirm auth emails are sent from our own domain
 - [x] Hosting quota cuts: cron calls the site only when work is due, readers skip the auth check in the proxy, longer ISR timers (edits still refresh at once), in-memory limiter for views/presence, presence every 3 min (live window 4 min), daily prune of presence/job history
-- [ ] Re-run sections 2–4 of `supabase/cron.sql` in the Supabase SQL editor (not the Vault lines) and apply migration `20261202000001`
+- [x] Applied migration `20261202000001` and re-scheduled the cron jobs on production (2 Dec 2026)
 
 ## Next / nice to have
 - [ ] End-to-end tests against a real Supabase project (Playwright) once credentials exist

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Embed, FigureImage, Video } from "./extensions";
 import { MediaPicker } from "@/components/admin/media-picker";
 import { parseYouTubeId, safeHref } from "@/lib/content/embeds";
+import { cleanPastedHtml, htmlHasStructure, plainTextToNodes, tidyDoc } from "@/lib/content/paste";
 import type { TiptapDoc } from "@/lib/db/types";
 
 function Btn({ on, active, children, label }: { on: () => void; active?: boolean; children: React.ReactNode; label: string }) {
@@ -71,6 +72,15 @@ function Toolbar({ editor, onImage }: { editor: Editor; onImage: () => void }) {
         Video
       </Btn>
       <Btn label="Horizontal line" on={() => c().setHorizontalRule().run()}>―</Btn>
+      <Btn
+        label="Tidy formatting: paragraphs, headings, lists, bold (undo with ↶)"
+        on={() => {
+          editor.commands.setContent(tidyDoc(editor.getJSON() as TiptapDoc), { emitUpdate: true });
+          editor.commands.focus();
+        }}
+      >
+        ✨ Tidy
+      </Btn>
       <Btn label="Undo" on={() => c().undo().run()}>↶</Btn>
       <Btn label="Redo" on={() => c().redo().run()}>↷</Btn>
     </div>
@@ -79,6 +89,7 @@ function Toolbar({ editor, onImage }: { editor: Editor; onImage: () => void }) {
 
 export function RichTextEditor({ value, onChange, lang, articleId }: { value: TiptapDoc; onChange: (doc: TiptapDoc) => void; lang: "bn" | "en"; articleId?: string }) {
   const [picker, setPicker] = useState(false);
+  const editorRef = useRef<Editor | null>(null);
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -94,9 +105,32 @@ export function RichTextEditor({ value, onChange, lang, articleId }: { value: Ti
       Video,
     ],
     content: value,
-    editorProps: { attributes: { lang, class: "prose-article" } },
+    editorProps: {
+      attributes: { lang, class: "prose-article" },
+      // Pasted HTML (Word, Google Docs, websites): keep structure, drop fonts and styles.
+      transformPastedHTML: cleanPastedHtml,
+      // Pasted plain text, or HTML with no real structure: build paragraphs, headings, lists and quotes.
+      handlePaste: (view, event) => {
+        const data = event.clipboardData;
+        if (!data || data.files.length) return false;
+        const text = data.getData("text/plain");
+        const html = data.getData("text/html");
+        if (!text.trim() || (html && htmlHasStructure(html))) return false;
+        if (view.state.selection.$from.parent.type.spec.code) return false;
+        const nodes = plainTextToNodes(text);
+        // A single short line pasted mid-sentence: let the editor insert it inline.
+        if (nodes.length <= 1 && !text.trim().includes("\n")) return false;
+        event.preventDefault();
+        editorRef.current?.chain().focus().insertContent(nodes).run();
+        return true;
+      },
+    },
     onUpdate: ({ editor: e }) => onChange(e.getJSON() as TiptapDoc),
   });
+
+  useEffect(() => {
+    editorRef.current = editor;
+  }, [editor]);
 
   if (!editor) return <div className="card min-h-[420px] text-sm text-neutral-500">Loading editor…</div>;
   return (
